@@ -66,3 +66,15 @@ configs/*
 # Pipeline logs and runtime artifacts
 logs/
 output/.*.flag
+
+# Nextflow run artifacts
+.nextflow/
+.nextflow.log
+.nextflow.log.*
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Delivered one-off request result bundles (data, not code)
+raw_data/

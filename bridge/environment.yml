@@ -1,7 +1,7 @@
 name: bridge_converter
 channels:
   - conda-forge
-  - defaults
+  - nodefaults
 dependencies:
   - python>=3.8
   - pandas>=1.3

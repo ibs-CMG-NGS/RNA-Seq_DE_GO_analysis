@@ -1109,6 +1109,6 @@ rule upload_to_gdrive:
     log:
         OUTPUT_DIR / "logs/10_upload_to_gdrive.log"
     shell:
-        "/home/ngs/program/anaconda3/bin/rclone copy {params.src_dir} {params.remote}{params.dest_folder}/{params.basename} "
+        "rclone copy {params.src_dir} {params.remote}{params.dest_folder}/{params.basename} "
         "--exclude 'logs/10_upload_to_gdrive.log' "
         "--log-level INFO > {log} 2>&1"

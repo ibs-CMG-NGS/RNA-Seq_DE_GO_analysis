@@ -22,7 +22,10 @@ output_dir: "output"
 # -------------------------
 # DE 분석 관련 설정
 de_analysis:
-  # 사용할 DGE 분석 방법을 선택: "DESeq2", "edgeR", "limma-voom"
+  # 사용할 DGE 분석 방법을 선택: "DESeq2", "edgeR", "limma-voom", "limma"
+  #   "limma": count가 아닌 이미 정규화된 log2 강도 데이터(마이크로어레이 등) 전용.
+  #            voom 없이 lmFit/eBayes만 사용 — count_data_path에는 log2 강도
+  #            행렬을 넣어야 함(예: 마이크로어레이 quantile 정규화 후 값).
   method: "DESeq2"
 
   # ★★★ 다중 비교를 위한 핵심 설정 ★★★

@@ -120,11 +120,18 @@ if (!is.null(include_groups)) {
 
 sig_gene_ids <- intersect(sig_gene_ids, rownames(counts))
 
-dds <- DESeqDataSetFromMatrix(countData = counts, colData = meta, design = as.formula(config$de_analysis$design_formula))
-dds <- estimateSizeFactors(dds)
-vst_blind <- config$de_analysis$advanced_options$vst_blind %||% FALSE
-vsd <- vst(dds, blind = vst_blind)
-vst_mat <- assay(vsd)[sig_gene_ids, , drop = FALSE]
+dge_method <- config$de_analysis$method
+if (dge_method == "limma") {
+  # 마이크로어레이 등 이미 정규화된 log2 강도 데이터 전용 — DESeq2/vst는 count를
+  # 전제하므로 못 씀. 입력 행렬 자체가 이미 분산안정화된 log2 스케일이라 그대로 사용.
+  vst_mat <- as.matrix(counts)[sig_gene_ids, , drop = FALSE]
+} else {
+  dds <- DESeqDataSetFromMatrix(countData = counts, colData = meta, design = as.formula(config$de_analysis$design_formula))
+  dds <- estimateSizeFactors(dds)
+  vst_blind <- config$de_analysis$advanced_options$vst_blind %||% FALSE
+  vsd <- vst(dds, blind = vst_blind)
+  vst_mat <- assay(vsd)[sig_gene_ids, , drop = FALSE]
+}
 
 # --- 4c. 그룹평균 기준 분산이 0인 유전자 제거 ---
 # degPatterns 내부에서 Kendall correlation으로 거리행렬을 만드는데, 그룹 수가 적을 때

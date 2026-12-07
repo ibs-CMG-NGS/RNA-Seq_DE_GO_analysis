@@ -90,11 +90,20 @@ if (opt$task == "pca") {
     dge <- dge[keep, , keep.lib.sizes=FALSE]
     dge <- calcNormFactors(dge)
     logcpm <- cpm(dge, log=TRUE)
-    
+
     pca_res <- prcomp(t(logcpm))
     percentVar <- round(100 * (pca_res$sdev^2 / sum(pca_res$sdev^2)))
-    
+
     # ggplot을 위해 데이터프레임 생성. intgroup 변수를 동적으로 추가
+    pca_data <- data.frame(PC1 = pca_res$x[,1], PC2 = pca_res$x[,2])
+    pca_data[[intgroup]] <- meta_data[[intgroup]]
+
+  } else if (dge_method == "limma") {
+    # 마이크로어레이 등 이미 정규화된 log2 강도 데이터 — DGEList/cpm 재정규화 없이
+    # 입력 행렬을 그대로 prcomp에 사용
+    pca_res <- prcomp(t(as.matrix(count_data)))
+    percentVar <- round(100 * (pca_res$sdev^2 / sum(pca_res$sdev^2)))
+
     pca_data <- data.frame(PC1 = pca_res$x[,1], PC2 = pca_res$x[,2])
     pca_data[[intgroup]] <- meta_data[[intgroup]]
   }

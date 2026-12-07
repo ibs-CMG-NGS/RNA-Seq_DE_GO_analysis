@@ -105,15 +105,39 @@ if (dge_method == "DESeq2") {
   coef_indices <- (ncol(fit$design) - nlevels(meta[[group_var]]) + 2):ncol(fit$design)
   res <- topTable(fit, coef = coef_indices, number = Inf, sort.by = "F")
   res_df <- as.data.frame(res)
-  
+
+} else if (dge_method == "limma") {
+  # plain limma: 마이크로어레이 등 이미 정규화된 log2 강도 데이터 전용.
+  # count 기반(DESeq2/edgeR/limma-voom)과 달리 DGEList/voom(라이브러리 크기
+  # 정규화)이 필요 없음 — 정규화는 prep 단계(예: normalizeBetweenArrays)에서
+  # 이미 끝난 상태라고 가정하고 입력 행렬을 그대로 사용.
+  design_matrix <- model.matrix(design_formula, data = meta)
+  fit <- lmFit(as.matrix(counts), design_matrix)
+  fit <- eBayes(fit)
+
+  # 모든 그룹 계수에 대해 F-test 수행
+  coef_indices <- (ncol(fit$design) - nlevels(meta[[group_var]]) + 2):ncol(fit$design)
+  res <- topTable(fit, coef = coef_indices, number = Inf, sort.by = "F")
+  res_df <- as.data.frame(res)
+
 } else {
   stop("Invalid DGE method.")
 }
 
-# --- 5. Standardize stat column & Save Results ---
-# DESeq2 LRT: already has 'stat' (chi-square). edgeR/limma: 'F' statistic → rename to 'stat'
+# --- 5. Standardize stat/pvalue/padj column & Save Results ---
+# DESeq2 LRT: already has 'stat'/'pvalue'/'padj'. edgeR/limma: 'F'/'PValue' 또는
+# 'P.Value'/'FDR' 또는 'adj.P.Val' 컬럼명을 downstream(10_run_coexpression_modules.R
+# 등)이 공통으로 기대하는 이름으로 통일 — 01b_run_pairwise_de.R과 동일한 표준화.
 if (!"stat" %in% colnames(res_df) && "F" %in% colnames(res_df)) {
-  res_df <- res_df %>% dplyr::rename(stat = `F`)
+  colnames(res_df)[colnames(res_df) == "F"] <- "stat"
+}
+if (!"pvalue" %in% colnames(res_df)) {
+  pcol <- intersect(c("PValue", "P.Value"), colnames(res_df))
+  if (length(pcol) > 0) colnames(res_df)[colnames(res_df) == pcol[1]] <- "pvalue"
+}
+if (!"padj" %in% colnames(res_df)) {
+  qcol <- intersect(c("FDR", "adj.P.Val"), colnames(res_df))
+  if (length(qcol) > 0) colnames(res_df)[colnames(res_df) == qcol[1]] <- "padj"
 }
 write.csv(res_df, output_csv_path, row.names = TRUE)
 cat(paste("Omnibus test results saved to:", output_csv_path, "\n"))

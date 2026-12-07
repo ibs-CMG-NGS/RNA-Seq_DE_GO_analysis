@@ -279,7 +279,33 @@ if (dge_method == "DESeq2") {
   res$log2FoldChange <- res$logFC; res$padj <- res$adj.P.Val; res$pvalue <- res$P.Value; res$baseMean <- res$AveExpr
   res_df <- as.data.frame(res)
   normalized_counts <- cpm(dge)
-  
+
+} else if (dge_method == "limma") {
+  # plain limma: 마이크로어레이 등 이미 정규화된 log2 강도 데이터 전용.
+  # DGEList/voom 없이 subset된 강도 행렬에 바로 lmFit — 정규화(quantile 등)는
+  # prep 단계에서 전체 배열 기준으로 이미 끝났다고 가정하므로, norm_strategy
+  # (global/subset)는 이 분기에서 의미가 없고 counts_subset을 그대로 쓴다.
+  #
+  # meta_subset의 group_var는 항상 factor(levels = c(base_group, compare_group))로
+  # 재설정돼 있으므로(위 3절), 절편(intercept) 포함 design에서 base_group은
+  # 절편에 흡수되고 compare_group 계수가 곧 "compare - base" 대비다. edgeR/
+  # limma-voom 분기의 makeContrasts(paste0(var, compare, " - ", var, base))
+  # 패턴은 base_group 자체가 컬럼으로 존재하는 무절편(~0+var) design을 전제로
+  # 하는데, 이 config들의 design_formula는 전부 절편 포함(~ var)이라 그 패턴을
+  # 그대로 쓰면 "{var}{base_group} 컬럼을 찾을 수 없음" 에러가 난다(실측
+  # 확인됨) — 그래서 이 분기는 makeContrasts 없이 compare_group 계수를 직접
+  # 지정한다.
+  cat("limma (plain, no voom) — assumes pre-normalized log2 intensity input:\n")
+  design_matrix <- model.matrix(design_formula, data = meta_subset)
+  fit <- lmFit(as.matrix(counts_subset), design_matrix)
+  fit <- eBayes(fit)
+
+  compare_coef <- paste0(group_var, compare_group)
+  res <- topTable(fit, coef = compare_coef, number = Inf, sort.by = "P")
+  res$log2FoldChange <- res$logFC; res$padj <- res$adj.P.Val; res$pvalue <- res$P.Value; res$baseMean <- res$AveExpr
+  res_df <- as.data.frame(res)
+  normalized_counts <- as.matrix(counts_subset)
+
 } else {
   stop("Invalid DGE method.")
 }

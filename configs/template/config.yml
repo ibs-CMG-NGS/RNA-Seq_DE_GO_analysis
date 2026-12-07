@@ -463,6 +463,10 @@ databases:
   rat:
     organism_db: "org.Rn.eg.db"
     kegg_code: "rno"
+  macaque:
+    organism_db: "org.Mmu.eg.db"  # Macaca mulatta(붉은털원숭이). rna-seq-de-go-analysis
+                                   # conda env에 사전 설치 필요(BiocManager::install).
+    kegg_code: "mcc"
 
 # -------------------------
 # Plot Aesthetics (시각화 속성)

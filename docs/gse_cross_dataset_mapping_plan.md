@@ -194,16 +194,27 @@ GSE142445)와 척수(GSE205486)로 나눠서 비교. 뇌 2개에서 공통으로
 GSE173544는 4-1절에서 확인된 실제 시점이 7주(급성이 아니라 훨씬 늦은 만성)라
 이 축에서 **제외**한다 — 애초 "불명"일 때 잠정 배치했던 것을 되돌림.
 
-### 축 4 (탐색적) — 원발 병소 vs 원격 반응
+### 축 4 (탐색적, = "SCI-only" 축) — 원발 병소 vs 원격 반응
 
-같은 "Day7 척수손상"을 원발 부위(GSE205486, 척수 자체)와 원격 부위(GSE326470,
-대뇌피질)에서 각각 본다는 점에서 지난 디커세이션 논의와 직접 연결되는 축.
-데이터셋이 각 방향에 1개씩뿐이라 통계적 근거는 약하고 **가설 생성용**으로만
-사용 권장.
+같은 "척수손상(SCI)"을 원발 부위(GSE205486, 척수 자체)와 원격 부위(GSE326470
+대뇌피질-rat, GSE81264 대뇌피질-macaque)에서 각각 본다는 점에서 지난 디커세이션
+논의와 직접 연결되는 축 — GSE104036/142445/205486 축1~3이 전부 "뇌졸중" 계열인
+것과 달리 이 축은 셋 다 SCI 모델이라 사실상 "SCI-only" 축(마이크로어레이
+온보딩 시 사용자가 요청한 축)에 해당한다.
 
-| 정식 이름 | GSE205486 (원발, 척수) | GSE326470 (원격, 대뇌피질) |
-|---|---|---|
-| `Day7_Injury_vs_Control` | `Lesion_D7_vs_Naive_D7` | `SCI_Day7_Male_vs_Sham_Day7_Male` |
+- **Day7**(GSE205486 vs GSE326470): 각 방향 1개씩뿐이라 통계적 근거는 약하고
+  **가설 생성용**으로만 사용 권장.
+- **Day14-30**(GSE326470 Day30 vs GSE81264 2주): GSE205486은 D7까지만 있어
+  이 시점에는 참여 못 함(데이터 없음). GSE81264는 어느 쪽(left/right)이
+  병변측인지 메타데이터에 없어(4절 참고) **신호가 더 강한 M1 right**를
+  대표로 선택(M1_right_2weeks_vs_M1_right_naive, 6개 유의 유전자 —
+  M1_left는 0개). GSE81264 pairwise는 n=3의 낮은 검정력으로 유의 유전자
+  수 자체가 적다는 캐비어트를 유지한 채 해석할 것.
+
+| 정식 이름 | GSE205486 (원발, 척수) | GSE326470 (원격, 대뇌피질-rat) | GSE81264 (원격, 대뇌피질-macaque) |
+|---|---|---|---|
+| `Day7_Injury_vs_Control` | `Lesion_D7_vs_Naive_D7` | `SCI_Day7_Male_vs_Sham_Day7_Male` | (없음 — 이 시점 데이터 없음) |
+| `Day14-30_Injury_vs_Control` | (없음 — D7까지만 있어 제외) | `SCI_Day30_Male_vs_Sham_Day30_Male` | `M1_right_2weeks_vs_M1_right_naive` |
 
 ### 보조 비교 — Bulk vs 세포타입 특이(성상세포)
 
@@ -231,6 +242,13 @@ GSE104036의 3h·6h, GSE142445의 4h와 겹치는 급성 초기라 — 축 1의
   `Acute_Early_vs_Baseline`으로 확정 배정(더 이상 잠정 아님).
 - **GSE142445**: 제외는 아니지만 4-2절의 n=1 캐비어트를 전제로만 사용(축 1/2/3에
   전부 해당).
+- **GSE108168**(마이크로어레이, "SCI-only" 축 후보로 검토): fetch 완료, 설계
+  확인 결과 두 비교군(MSC 이식 vs Vehicle)이 **둘 다 이미 SCI 상태**라
+  "SCI vs 정상" 축의 목적(손상 vs 정상)과 맞지 않음(GSE155610과 동일한
+  함정 — "손상+개입 vs 손상만"이지 "손상 vs 정상"이 아님). 이번 라운드는
+  보류, 필요시(예: "SCI 후 개입 효과" 별도 축이 생기면) 나중에 재검토.
+  raw processed 데이터/메타데이터는 이미 다운로드돼 있음
+  (`/media/ngs/MainStorage/ygkim/2026/00_RAWDATA/geo_downloads/{metadata,processed}/GSE108168/`).
 
 ## 8. 현재 진행 상태
 
@@ -263,3 +281,23 @@ GSE104036의 3h·6h, GSE142445의 4h와 겹치는 급성 초기라 — 축 1의
   캐비어트(4-2절)를 실제 통계 결합에 반영해뒀다. 사용법은
   `docs/CROSS_DATASET_GUIDE.md`의 `meta_analysis` 절 참고.
 - 2단계(유전자 log2FC 레벨 메타분석, 오소로그 매핑 선행 필요)는 아직 범위 밖.
+- **GSE81264("SCI-only" 축 후보) 온보딩**: 마이크로어레이(Agilent 단일색,
+  GPL14569, Macaca mulatta) 데이터라 표준 브릿지 스크립트(FASTQ 전용)를 못
+  써서 전용 전처리 스크립트(`src/microarray/prepare_agilent_intensity_matrix.R`)를
+  신규 작성 — probe FEATURES 파싱 → log2 + quantile 정규화(54개 배열 전체) →
+  probe(SystematicName=RefSeq) → gene symbol 매핑 → `data/raw/
+  GSE81264-motorcortex-macaque_{counts,metadata}.csv` 생성. 실측 확인된
+  중요 사실: 조직은 macaque이지만 프로브의 RefSeq ID가 **사람(org.Hs.eg.db)
+  기준**이라(org.Mmu.eg.db로는 거의 매핑 안 됨 — 36582개 중 56개), config의
+  `species`는 `human`으로 설정(KEGG code hsa 포함). 파이프라인에 plain
+  `limma`(voom 없이 lmFit/eBayes, count 아닌 log2 강도 데이터 전용) DE
+  방법을 `01a_run_omnibus_test.R`/`01b_run_pairwise_de.R`/
+  `02_generate_plots.R`(global PCA)에 새로 추가해 지원. 병변측(left/right
+  중 어느 쪽인지)은 메타데이터에 없어 이번 범위에서는 ipsi/contra 재해석
+  없이 원 데이터 그대로 사용(6절 참고). `configs/
+  config_GSE81264-motorcortex-macaque.yml`로 pairwise(18개, region×side별
+  2주/3개월 vs naive + 3개월 vs 2주) + omnibus + coexpression(18조건 전체,
+  탐색 단계 포괄적 집합 방침) + GO/KEGG enrichment까지 표준 파이프라인
+  실행 완료. QC 플롯(vst 기반, count 데이터 전제)은 intensity 데이터와
+  안 맞아 이번 범위에서 비활성. 다른 데이터셋과의 cross_dataset config(축
+  자체)는 별도 후속 작업.

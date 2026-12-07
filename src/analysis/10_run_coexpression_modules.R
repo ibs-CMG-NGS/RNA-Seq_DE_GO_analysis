@@ -151,14 +151,28 @@ if (length(zero_var_genes) > 0) {
 }
 
 # --- 5. degPatterns로 발현 패턴 클러스터링 ---
+# DEGreport::degPatterns()는 내부적으로 유전자 ID를 make.names()로 문법적으로
+# 유효한 이름으로 바꿔 다룬다(예: "HLA-DRA" -> "HLA.DRA"). ENSEMBL ID(하이픈 없음)
+# 에서는 드러난 적 없었지만 gene symbol(하이픈 포함 다수, 예: HLA-*, NKX2-2)에서는
+# patterns$df$genes가 원본 vst_mat rowname과 어긋나 이후 인덱싱이
+# "subscript out of bounds"로 죽는다(실측 확인). degPatterns에 넘기기 전에 미리
+# make.names()로 정규화하고 원본으로 되돌릴 매핑을 만들어둔다.
+orig_gene_ids <- rownames(vst_mat)
+safe_gene_ids <- make.names(orig_gene_ids, unique = TRUE)
+gene_id_map <- setNames(orig_gene_ids, safe_gene_ids)
+rownames(vst_mat) <- safe_gene_ids
+
 # minc를 명시적으로 낮추지 않으면(기본 15) 유의 유전자가 적을 때 클러스터가 조용히 병합/폐기됨
 patterns <- degPatterns(vst_mat, metadata = meta, time = group_var,
                          minc = min_cluster_size, plot = FALSE)
+
+rownames(vst_mat) <- gene_id_map[rownames(vst_mat)]  # 원본 이름 복원
 
 module_df <- patterns$df
 colnames(module_df)[colnames(module_df) == "genes"] <- "gene_id"
 colnames(module_df)[colnames(module_df) == "cluster"] <- "module_id"
 module_df <- module_df[, c("gene_id", "module_id")]
+module_df$gene_id <- gene_id_map[as.character(module_df$gene_id)]  # 원본 이름 복원
 n_modules <- length(unique(module_df$module_id))
 cat(paste("[10_run_coexpression_modules]", nrow(module_df), "genes assigned to", n_modules, "modules\n"))
 

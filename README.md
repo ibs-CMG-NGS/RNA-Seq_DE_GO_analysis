@@ -19,7 +19,7 @@ airway 예제 데이터를 사용하여 전체 분석 과정을 즉시 재현할
   - **GO Slim rollup**: `gofilter()`로 GO DAG 상위 level만 남겨 up/down 대칭 bar chart(`go_slim_overview_*.png`) 생성 — 실험 전체 방향을 빠르게 파악.
   - **rrvgo 의미론적 축약**: GO DAG 의미 거리 기반으로 유의 term에 `parentTerm` 라벨을 부여하고 treemap/scatter plot 생성.
 * **QC 리포트 자동 생성**: 샘플 전체(Global) 및 비교쌍별(Pairwise) QC 플롯 + HTML 리포트.
-* **CMG-SeqViewer 연동**: DE/GO/multi-group/time-series/coexpression 결과를 parquet + staging JSON으로 자동 export, 프로젝트 전체를 `metadata.json`으로 집계.
+* **CMG-SeqViewer 연동**: DE/GO/multi-group/time-series/coexpression 결과를 parquet + staging JSON으로 자동 export, 프로젝트·실험 메타정보를 채운 `seqviewer_manifest.json`으로 집계 후 납품 점검(`06c`).
 * **Methods section 자동 생성**: 사용된 통계 방법/파라미터를 논문 Methods 초안 형태로 자동 기록.
 * **논문용 GO Summary Table 자동 생성**: `final_go_results.xlsx` — Gene Set(UP/DOWN/TOTAL) × Ontology(BP/CC/MF)별 워크시트로 자동 구성.
 * **Google Drive 자동 업로드**: `rclone`을 통해 파이프라인 완료 후 결과 폴더를 자동으로 백업 (증분 업로드, 중복 방지).
@@ -156,7 +156,7 @@ bash run_batch.sh --cores 8                     # 프로젝트당 사용할 코�
 ### 4단계 — 리포트 및 배포
 | 스크립트 | 역할 |
 |---|---|
-| `06_export_seqviewer.R` / `06b_aggregate_seqviewer.R` | pair별 CMG-SeqViewer parquet/staging 생성 후 프로젝트 전체 `metadata.json`으로 집계 |
+| `06_export_seqviewer.R` / `06b_aggregate_seqviewer.R` / `06c_check_seqviewer_manifest.py` | pair별 CMG-SeqViewer parquet/staging 생성 → 프로젝트 전체 `seqviewer_manifest.json`으로 집계(project/experiment/contrast 기입) → 요청서 기준 점검 |
 | `07_generate_summary_report.R` | 전체 결과를 요약한 HTML 리포트 생성 |
 | `08_generate_methods_section.R` | 사용된 통계 방법/파라미터를 논문 Methods 초안(Markdown)으로 자동 기록 |
 | (Snakefile 내 `upload_to_gdrive` rule) | `rclone`으로 결과 폴더 전체를 Google Drive에 업로드 |
@@ -232,7 +232,7 @@ upload:
 | `output/{project}/time_series/`, `coexpression_modules/` | `01c`, `10` | 시계열/coexpression 분석 결과 + 클러스터별 GO/KEGG |
 | `output/{project}/summary_report.html` | `07` | 전체 결과 요약 리포트 |
 | `output/{project}/methods_section.md` | `08` | 논문 Methods 초안 |
-| `output/{project}/seqviewer/metadata.json` + `datasets/*.parquet` | `06`, `06b` | CMG-SeqViewer 임포트용 데이터셋 |
+| `output/{project}/seqviewer/seqviewer_manifest.json` + `datasets/*.parquet` | `06`, `06b`, `06c` | CMG-SeqViewer 임포트용 데이터셋 |
 
 `final_go_results.xlsx`의 워크시트는 `{GENESET}_{ONTOLOGY}` 형식(예: `UP_BP`, `DOWN_CC`)으로 구성되며, 별도의 통합 "All_Results"/"Top_Terms" 시트는 생성하지 않습니다(개별 시트로 충분히 탐색 가능하도록 설계).
 

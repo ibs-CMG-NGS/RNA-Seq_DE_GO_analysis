@@ -143,7 +143,8 @@ rule all:
         expand(OUTPUT_DIR / "pairwise/{pair}/qc_plots/pairwise_qc_report.html", pair=PAIRS) if config.get("qc_plots", {}).get("generate_pairwise_qc", False) else [],
 
         # 3. cmg-seqviewer export (강력 권장, 선택 사항 — export.seqviewer: true 로 활성화)
-        [OUTPUT_DIR / "seqviewer/.seqviewer_done.flag"] if config.get("export", {}).get("seqviewer", False) else [],
+        #    seqviewer_manifest.json 생성 + 요청서 점검 스크립트 통과까지
+        [OUTPUT_DIR / "seqviewer/.seqviewer_manifest_ok.flag"] if config.get("export", {}).get("seqviewer", False) else [],
 
         # 4. Summary report (모든 pairwise 완료 후 자동 생성)
         OUTPUT_DIR / "summary_report.html",
@@ -926,6 +927,7 @@ rule export_cross_condition_bundle:
 rule export_seqviewer_pair:
     input:
         script = "src/analysis/06_export_seqviewer.R",
+        utils = "src/utils/seqviewer_manifest.R",
         config_file = CONFIG_FILE,
         de_xlsx = OUTPUT_DIR / "pairwise/{pair}/final_de_results.xlsx",
         enrichment_flag = OUTPUT_DIR / "pairwise/{pair}/.enrichment_done.flag",
@@ -1015,10 +1017,12 @@ rule generate_summary_report:
         "Rscript {input.script} --config {input.config_file} --output-dir {params.output_dir} --output {output.html} > {log} 2>&1"
 
 
-# Rule 7: 모든 pair의 staging JSON을 합쳐 metadata.json 생성
+# Rule 7: 모든 staging JSON을 합치고 프로젝트·실험 메타정보를 채워 seqviewer_manifest.json 생성
 rule aggregate_seqviewer:
     input:
         script = "src/analysis/06b_aggregate_seqviewer.R",
+        utils = "src/utils/seqviewer_manifest.R",
+        config_file = CONFIG_FILE,
         flags = expand(OUTPUT_DIR / "pairwise/{pair}/.seqviewer_export_done.flag", pair=PAIRS),
         mg_staging = lambda wildcards: [OUTPUT_DIR / "seqviewer/staging/multi_group_entries.json"]
             if (config.get("de_analysis", {}).get("run_omnibus_test", False)
@@ -1040,7 +1044,25 @@ rule aggregate_seqviewer:
     conda:
         R_ENV_NAME
     shell:
-        "Rscript {input.script} {params.seqviewer_dir} > {log} 2>&1"
+        "Rscript {input.script} {params.seqviewer_dir} {input.config_file} > {log} 2>&1"
+
+
+# Rule 7b: 납품 전 manifest 점검 (요청서 동봉 check_manifest.py와 같은 기준)
+# 빈 필수 필드 / 허용되지 않는 dataset_type / 없는 파일 / 중복 ID가 있으면 실패한다.
+rule check_seqviewer_manifest:
+    input:
+        script = "src/analysis/06c_check_seqviewer_manifest.py",
+        done = OUTPUT_DIR / "seqviewer/.seqviewer_done.flag"
+    output:
+        flag = touch(OUTPUT_DIR / "seqviewer/.seqviewer_manifest_ok.flag")
+    params:
+        seqviewer_dir = str(OUTPUT_DIR / "seqviewer")
+    log:
+        OUTPUT_DIR / "logs/06c_check_seqviewer_manifest.log"
+    conda:
+        R_ENV_NAME
+    shell:
+        "python {input.script} {params.seqviewer_dir} > {log} 2>&1"
 
 
 # Rule 9: Methods Section Markdown — 파이프라인 완료 후 분석 방법 문서 자동 생성

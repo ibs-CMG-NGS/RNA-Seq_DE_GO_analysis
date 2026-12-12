@@ -8,9 +8,10 @@ suppressPackageStartupMessages({
   library(jsonlite)
   library(dplyr)
   library(openxlsx)
+  library(here)
 })
 
-`%||%` <- function(x, y) if (is.null(x)) y else x
+source(here("src", "utils", "seqviewer_manifest.R"))   # sv_project_name, %||%
 
 # --- 1. 인자 파싱 ---
 args <- commandArgs(trailingOnly = TRUE)
@@ -25,6 +26,7 @@ pair_output_dir <- args[4]   # e.g. output/mouse-monSTIM-2026/pairwise/transgeni
 config <- yaml.load_file(config_path)
 
 pair_label   <- paste0(compare_group, "_vs_", base_group)
+project_name <- sv_project_name(config)
 output_dir   <- config$output_dir                                # e.g. output/mouse-monSTIM-2026
 seqviewer_dir <- file.path(output_dir, "seqviewer")
 datasets_dir  <- file.path(seqviewer_dir, "datasets")
@@ -37,7 +39,10 @@ dir.create(staging_dir,  recursive = TRUE, showWarnings = FALSE)
 # 헬퍼 함수 (pipeline-integration.md 규격)
 # ─────────────────────────────────────────────────────────────
 
-make_alias_slug <- function(alias, max_len = 40) {
+# max_len은 01c/09/10/12와 같은 80. 예전 40자 제한에서는 긴 비교명(GSE104036의
+# "24hr_MCAO_contralateral_vs_3hr_MCAO_contralateral")의 DE/GO+KEGG slug가 같은 값으로
+# 잘려 GO parquet이 DE parquet을 덮어썼다.
+make_alias_slug <- function(alias, max_len = 80) {
   slug <- gsub("[^\\w\uac00-\ud7a3]+", "_", alias, perl = TRUE)
   slug <- gsub("^_|_$", "", slug)
   substr(slug, 1, max_len)
@@ -55,13 +60,17 @@ new_uuid <- function() {
   )
 }
 
+# 파일명 = <project_name>_<alias slug>.parquet. 프로젝트가 달라도 "KO_vs_WT_DE.parquet"처럼
+# 같은 이름이 생기지 않게 project_name을 붙인다(요청서 "dataset_id와 파일명" 절).
+# dataset_id는 여기서 임시값을 넣고, 06b가 <project_name>/<file_path> 기반 UUIDv5로 확정한다.
 write_parquet_dataset <- function(df, alias, datasets_dir) {
   uid      <- new_uuid()
   slug     <- make_alias_slug(alias)
-  filename <- paste0(slug, ".parquet")
-  # 같은 slug의 이전 파일 제거 (재실행 시 중복 방지)
-  old_files <- list.files(datasets_dir, pattern = paste0("^", slug, "\\.parquet$"), full.names = TRUE)
-  if (length(old_files) > 0) file.remove(old_files)
+  filename <- paste0(project_name, "_", slug, ".parquet")
+  # 재실행 시 이전 파일 제거: 같은 이름 + 접두사 없던 예전 이름(<slug>.parquet, 40자로 잘린 이름)
+  legacy <- file.path(datasets_dir, unique(c(filename, paste0(slug, ".parquet"),
+                                             paste0(substr(slug, 1, 40), ".parquet"))))
+  file.remove(legacy[file.exists(legacy)])
   write_parquet(df, file.path(datasets_dir, filename))
   list(uid = uid, filename = filename)
 }
@@ -118,6 +127,8 @@ de_entry <- list(
   alias                = de_alias,
   original_filename    = de_info$filename,
   dataset_type         = "differential_expression",
+  contrast_case        = compare_group,
+  contrast_control     = base_group,
   experiment_condition = condition,
   organism             = organism,
   cell_type            = "",
@@ -144,10 +155,13 @@ if (file.exists(go_xlsx)) {
   data_sheets <- sheets[sheets != "Analysis_Info"]
 
   all_go <- lapply(data_sheets, function(sh) {
-    df <- read.xlsx(go_xlsx, sheet = sh, check.names = FALSE)
+    # sep.names = " ": openxlsx는 check.names와 별개로 헤더의 공백을 기본값 "."으로 바꾼다.
+    # 이 인자가 없으면 "GO ID"가 "GO.ID"로 읽혀 아래 rename이 전부 무시되고, parquet에
+    # GO.ID/GO.Term/Adjusted.P-value 같은 컬럼명이 그대로 들어간다.
+    df <- read.xlsx(go_xlsx, sheet = sh, check.names = FALSE, sep.names = " ")
     if (nrow(df) == 0) return(NULL)
 
-    # GO 시트: "GO ID" / "GO Term"  |  KEGG 시트: "KEGG ID" / "KEGG Pathway"  (공백 포함, check.names=FALSE)
+    # GO 시트: "GO ID" / "GO Term"  |  KEGG 시트: "KEGG ID" / "KEGG Pathway"  (공백 포함)
     df <- df %>%
       rename(any_of(c(
         term_id      = "GO ID",
@@ -182,6 +196,8 @@ if (file.exists(go_xlsx)) {
       alias                = go_alias,
       original_filename    = go_info$filename,
       dataset_type         = "go_analysis",
+      contrast_case        = compare_group,
+      contrast_control     = base_group,
       experiment_condition = condition,
       organism             = organism,
       cell_type            = "",

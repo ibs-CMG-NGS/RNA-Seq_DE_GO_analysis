@@ -42,6 +42,8 @@ vignettes/*.pdf
 # pkgdown site
 docs/*
 !docs/*.md
+# 요청서(요청 기반 분석 컨벤션, CLAUDE.md 참고)
+!docs/requests/
 
 # translation temp files
 po/*~

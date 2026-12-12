@@ -1102,8 +1102,8 @@ rule upload_to_gdrive:
         # the seqviewer export jobs (not a dependent), so Snakemake can finish
         # (and touch) the upload flag before seqviewer/multi-group artifacts
         # exist. Once touched the flag never re-triggers, silently shipping an
-        # incomplete upload.
-        seqviewer = ([OUTPUT_DIR / "seqviewer/.seqviewer_done.flag"]
+        # incomplete upload. seqviewer는 manifest 점검(06c)까지 통과한 뒤에만 올린다.
+        seqviewer = ([OUTPUT_DIR / "seqviewer/.seqviewer_manifest_ok.flag"]
             if config.get("export", {}).get("seqviewer", False) else []),
         multi_group = ([OUTPUT_DIR / "seqviewer/staging/multi_group_entries.json"]
             if (config.get("de_analysis", {}).get("run_omnibus_test", False)

@@ -13,6 +13,10 @@ configfile: CONFIG_FILE
 OUTPUT_DIR = Path(config["output_dir"])
 R_ENV_NAME = "rna-seq-de-go-analysis" 
 
+# 랩 데이터 카탈로그 (cmg-data-catalog): seqviewer manifest의 프로젝트 메타정보를 채우는 단일 기준.
+COLLECTION = config.get("collection") or {}
+CATALOG_REPO = COLLECTION.get("catalog_repo") or "/home/ngs/ngs-pipeline/cmg-data-catalog"
+
 # --- 2. Helper Function: Get all comparison pair strings ---
 def get_pairs(config):
     pairs = []
@@ -145,6 +149,9 @@ rule all:
         # 3. cmg-seqviewer export (강력 권장, 선택 사항 — export.seqviewer: true 로 활성화)
         #    seqviewer_manifest.json 생성 + 요청서 점검 스크립트 통과까지
         [OUTPUT_DIR / "seqviewer/.seqviewer_manifest_ok.flag"] if config.get("export", {}).get("seqviewer", False) else [],
+        #    카탈로그에 이 실행 기록 (collection.update: true 시)
+        ([OUTPUT_DIR / "seqviewer/.collection_registered.flag"]
+            if (config.get("export", {}).get("seqviewer", False) and COLLECTION.get("update", False)) else []),
 
         # 4. Summary report (모든 pairwise 완료 후 자동 생성)
         OUTPUT_DIR / "summary_report.html",
@@ -1017,11 +1024,12 @@ rule generate_summary_report:
         "Rscript {input.script} --config {input.config_file} --output-dir {params.output_dir} --output {output.html} > {log} 2>&1"
 
 
-# Rule 7: 모든 staging JSON을 합치고 프로젝트·실험 메타정보를 채워 seqviewer_manifest.json 생성
+# Rule 7: 모든 staging JSON을 합쳐 seqviewer_manifest.json 생성 → 카탈로그 stamp로 메타정보 기입
+# (project/experiment/organism/연구자/게놈 등은 cmg-data-catalog의 project.yaml이 기준.
+#  카탈로그에 없는 프로젝트는 기본값으로 채우고 경고한다.)
 rule aggregate_seqviewer:
     input:
         script = "src/analysis/06b_aggregate_seqviewer.R",
-        utils = "src/utils/seqviewer_manifest.R",
         config_file = CONFIG_FILE,
         flags = expand(OUTPUT_DIR / "pairwise/{pair}/.seqviewer_export_done.flag", pair=PAIRS),
         mg_staging = lambda wildcards: [OUTPUT_DIR / "seqviewer/staging/multi_group_entries.json"]
@@ -1038,13 +1046,16 @@ rule aggregate_seqviewer:
     output:
         flag = touch(OUTPUT_DIR / "seqviewer/.seqviewer_done.flag")
     params:
-        seqviewer_dir = str(OUTPUT_DIR / "seqviewer")
+        seqviewer_dir = str(OUTPUT_DIR / "seqviewer"),
+        catalog = CATALOG_REPO
     log:
         OUTPUT_DIR / "logs/06b_aggregate_seqviewer.log"
     conda:
         R_ENV_NAME
     shell:
-        "Rscript {input.script} {params.seqviewer_dir} {input.config_file} > {log} 2>&1"
+        "(Rscript {input.script} {params.seqviewer_dir} && "
+        "python {params.catalog}/bin/catalog stamp --manifest {params.seqviewer_dir}/seqviewer_manifest.json "
+        "--pipeline-config {input.config_file}) > {log} 2>&1"
 
 
 # Rule 7b: 납품 전 manifest 점검 (요청서 동봉 check_manifest.py와 같은 기준)
@@ -1063,6 +1074,25 @@ rule check_seqviewer_manifest:
         R_ENV_NAME
     shell:
         "python {input.script} {params.seqviewer_dir} > {log} 2>&1"
+
+
+# Rule 7c: 카탈로그에 실행 기록 (collection.update: true 시). 없으면 project.yaml 초안을 만들고,
+# 있으면 자동 필드(runs, design, samples, config 사본)만 갱신한다. 카탈로그 커밋과 컬렉션
+# 공개는 NGS core가 검토 후 따로 한다.
+rule register_collection_run:
+    input:
+        ok = OUTPUT_DIR / "seqviewer/.seqviewer_manifest_ok.flag",
+        config_file = CONFIG_FILE
+    output:
+        flag = touch(OUTPUT_DIR / "seqviewer/.collection_registered.flag")
+    params:
+        catalog = CATALOG_REPO
+    log:
+        OUTPUT_DIR / "logs/06d_register_collection_run.log"
+    conda:
+        R_ENV_NAME
+    shell:
+        "python {params.catalog}/bin/catalog register-run --pipeline rna --config {input.config_file} > {log} 2>&1"
 
 
 # Rule 9: Methods Section Markdown — 파이프라인 완료 후 분석 방법 문서 자동 생성

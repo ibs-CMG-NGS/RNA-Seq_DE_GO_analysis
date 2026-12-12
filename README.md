@@ -19,7 +19,7 @@ airway 예제 데이터를 사용하여 전체 분석 과정을 즉시 재현할
   - **GO Slim rollup**: `gofilter()`로 GO DAG 상위 level만 남겨 up/down 대칭 bar chart(`go_slim_overview_*.png`) 생성 — 실험 전체 방향을 빠르게 파악.
   - **rrvgo 의미론적 축약**: GO DAG 의미 거리 기반으로 유의 term에 `parentTerm` 라벨을 부여하고 treemap/scatter plot 생성.
 * **QC 리포트 자동 생성**: 샘플 전체(Global) 및 비교쌍별(Pairwise) QC 플롯 + HTML 리포트.
-* **CMG-SeqViewer 연동**: DE/GO/multi-group/time-series/coexpression 결과를 parquet + staging JSON으로 자동 export, 프로젝트·실험 메타정보를 채운 `seqviewer_manifest.json`으로 집계 후 납품 점검(`06c`).
+* **CMG-SeqViewer 연동**: DE/GO/multi-group/time-series/coexpression 결과를 parquet + staging JSON으로 자동 export, `seqviewer_manifest.json`으로 집계 → 랩 데이터 카탈로그(`cmg-data-catalog`) 값으로 프로젝트·실험 메타정보 기입 → 납품 점검(`06c`). `collection.update: true`면 실행을 카탈로그에 기록.
 * **Methods section 자동 생성**: 사용된 통계 방법/파라미터를 논문 Methods 초안 형태로 자동 기록.
 * **논문용 GO Summary Table 자동 생성**: `final_go_results.xlsx` — Gene Set(UP/DOWN/TOTAL) × Ontology(BP/CC/MF)별 워크시트로 자동 구성.
 * **Google Drive 자동 업로드**: `rclone`을 통해 파이프라인 완료 후 결과 폴더를 자동으로 백업 (증분 업로드, 중복 방지).
@@ -156,7 +156,7 @@ bash run_batch.sh --cores 8                     # 프로젝트당 사용할 코�
 ### 4단계 — 리포트 및 배포
 | 스크립트 | 역할 |
 |---|---|
-| `06_export_seqviewer.R` / `06b_aggregate_seqviewer.R` / `06c_check_seqviewer_manifest.py` | pair별 CMG-SeqViewer parquet/staging 생성 → 프로젝트 전체 `seqviewer_manifest.json`으로 집계(project/experiment/contrast 기입) → 요청서 기준 점검 |
+| `06_export_seqviewer.R` / `06b_aggregate_seqviewer.R` / `06c_check_seqviewer_manifest.py` | pair별 CMG-SeqViewer parquet/staging 생성(contrast 포함) → 프로젝트 전체 `seqviewer_manifest.json`으로 집계 → `catalog stamp`가 카탈로그 값으로 project/experiment/organism 등 기입 → 요청서 기준 점검 |
 | `07_generate_summary_report.R` | 전체 결과를 요약한 HTML 리포트 생성 |
 | `08_generate_methods_section.R` | 사용된 통계 방법/파라미터를 논문 Methods 초안(Markdown)으로 자동 기록 |
 | (Snakefile 내 `upload_to_gdrive` rule) | `rclone`으로 결과 폴더 전체를 Google Drive에 업로드 |

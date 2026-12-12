@@ -1,6 +1,7 @@
 # 파일 경로: src/analysis/06c_check_seqviewer_manifest.py
 # SeqViewer 납품 manifest 점검 — 요청서(docs/requests/seqviewer-manifest-metadata_request.md)에
 # 동봉된 check_manifest.py를 그대로 옮긴 것. 받는 쪽과 같은 기준으로 점검하도록 아래 본문은 고치지 않는다.
+# 2026-12-13: 요청자 회신(passbox 20261212T181218Z-...-2034e3a4)이 준 metadata.json 점검 2줄 추가.
 # Usage: python 06c_check_seqviewer_manifest.py <seqviewer_dir>   (OK면 종료 코드 0)
 import json, sys
 from pathlib import Path
@@ -13,6 +14,8 @@ REQUIRED = ["dataset_type", "file_path", "organism", "project_name", "experiment
 run = Path(sys.argv[1])
 items = json.loads((run / "seqviewer_manifest.json").read_text(encoding="utf-8"))["datasets"]
 errors, seen = [], {}
+if (run / "metadata.json").exists():
+    errors.append("metadata.json exists: the app reads it instead of seqviewer_manifest.json")
 for i, it in enumerate(items, 1):
     name = it.get("file_path") or f"item {i}"
     for key in REQUIRED:

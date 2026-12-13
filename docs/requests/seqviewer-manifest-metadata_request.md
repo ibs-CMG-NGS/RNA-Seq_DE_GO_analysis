@@ -2,19 +2,20 @@
 request: "seqviewer-manifest-metadata"
 status: partial  # open | partial | delivered | resolved | superseded
 date: "2026-12-12"
-version: "r1.1"
+version: "r1.2"
 from: "Yong Gyu Kim (laptop, cmg-passbox 20261212T032831Z-laptop-seqviewer-manifest-request-f751425e)"
-attachments: "check_manifest.py → src/analysis/06c_check_seqviewer_manifest.py (verbatim); experiment_id_rule.png → seqviewer-manifest-metadata_experiment_id_rule.png; seqviewer_manifest.example.json은 passbox 원본에만 있음"
+attachments: "check_manifest.py → src/analysis/06c_check_seqviewer_manifest.py (verbatim, 2026-12-13 새 사본으로 교체. 기준 사본은 cmg-seqviewer scripts/check_manifest.py); experiment_id_rule.png → seqviewer-manifest-metadata_experiment_id_rule.png; seqviewer_manifest.example.json은 passbox 원본에만 있음"
 followups:
   - "2026-12-13 요청자 답변 (cmg-passbox 20261212T181218Z-laptop-seqviewer-manifest-answer-2034e3a4) → seqviewer-manifest-metadata_answer-2026-12-13.md: experiment_id 개체 기준, metadata.json 점검, 표본·개체 ID 필드, 보완 대상 39개 CSV"
+  - "2026-12-13 요청자 두 번째 답변 (cmg-passbox 20261212T193327Z-laptop-seqviewer-manifest-answer2-be878827) → seqviewer-manifest-metadata_answer2-2026-12-13.md: 점검 스크립트 새 사본(앱의 모든 유형), 하위 실험에 걸친 결과는 project_name, 컬렉션 동기화 설계 + 확인 2건"
 delivered:
   - "phase 1: 파이프라인이 seqviewer_manifest.json 생성 + 06c 점검 (2026-12-12)"
   - "메타정보 기입을 cmg-data-catalog stamp로 일원화, 랩 데이터셋 컬렉션 첫 릴리스 2026-12-13 (Google Drive CMG_folder/02_Data/04_cmg-collection)"
   - "개체 기준 experiment_id, metadata.json 점검(06c), samples_*/subjects_* 필드, 공개 데이터 8개 재export (2026-12-13)"
   - "보완 매핑표 38/39 + collection_dataset_id 회신 (2026-12-13)"
+  - "점검 스크립트 새 사본 적용(RNA 06c, 카탈로그, ATAC 06b), chromVAR contrast, collection.json retired, sha256이 다른 18개 내용 확인 회신 (2026-12-13)"
 pending:
-  - "요청자: chromvar_diff_tf를 점검 목록에 추가"
-  - "요청자: 여러 하위 실험에 걸친 Multi-Group·module 결과의 experiment_id 처리 답변"
+  - "요청자: 컬렉션 동기화 기능 (설계 중)"
   - "랩 표본 시트의 개체 ID(subject_id) 수집"
 ---
 # 파이프라인 납품 데이터셋 메타정보 사전 기입 요청서

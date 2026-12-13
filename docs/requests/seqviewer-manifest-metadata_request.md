@@ -2,13 +2,14 @@
 request: "seqviewer-manifest-metadata"
 status: partial  # open | partial | delivered | resolved | superseded
 date: "2026-12-12"
-version: "r1.2"
+version: "r1.3"
 from: "Yong Gyu Kim (laptop, cmg-passbox 20261212T032831Z-laptop-seqviewer-manifest-request-f751425e)"
 attachments: "check_manifest.py → src/analysis/06c_check_seqviewer_manifest.py (verbatim, 2026-12-13 새 사본으로 교체. 기준 사본은 cmg-seqviewer scripts/check_manifest.py); experiment_id_rule.png → seqviewer-manifest-metadata_experiment_id_rule.png; seqviewer_manifest.example.json은 passbox 원본에만 있음"
 followups:
   - "2026-12-13 요청자 답변 (cmg-passbox 20261212T181218Z-laptop-seqviewer-manifest-answer-2034e3a4) → seqviewer-manifest-metadata_answer-2026-12-13.md: experiment_id 개체 기준, metadata.json 점검, 표본·개체 ID 필드, 보완 대상 39개 CSV"
   - "2026-12-13 요청자 두 번째 답변 (cmg-passbox 20261212T193327Z-laptop-seqviewer-manifest-answer2-be878827) → seqviewer-manifest-metadata_answer2-2026-12-13.md: 점검 스크립트 새 사본(앱의 모든 유형), 하위 실험에 걸친 결과는 project_name, 컬렉션 동기화 설계 + 확인 2건"
   - "2026-12-13 요청자 보충 (cmg-passbox 20261213T031820Z-laptop-seqviewer-collection-distribution-0461864e) → seqviewer-manifest-metadata_answer3-2026-12-13.md: 연구자는 웹에서 zip으로 받기, 확인 4건(전체 목록, 릴리스 순서, 공유 설정, 릴리스 알림)"
+  - "2026-12-14 요청자 진행 회신 (cmg-passbox 20261213T215407Z-laptop-seqviewer-collection-sync-progress-d8d5e7f3) → seqviewer-manifest-metadata_answer4-2026-12-14.md: 동기화·기존 항목 ID 전환 CLI 구현, 미리보기 43/46 짝, 부탁 2건(컬렉션 이름 유지, §9.10 형식 확인)"
 delivered:
   - "phase 1: 파이프라인이 seqviewer_manifest.json 생성 + 06c 점검 (2026-12-12)"
   - "메타정보 기입을 cmg-data-catalog stamp로 일원화, 랩 데이터셋 컬렉션 첫 릴리스 2026-12-13 (Google Drive CMG_folder/02_Data/04_cmg-collection)"
@@ -16,8 +17,9 @@ delivered:
   - "보완 매핑표 38/39 + collection_dataset_id 회신 (2026-12-13)"
   - "점검 스크립트 새 사본 적용(RNA 06c, 카탈로그, ATAC 06b), chromVAR contrast, collection.json retired, sha256이 다른 18개 내용 확인 회신 (2026-12-13)"
   - "배포 방식 회신: collection.json 전체 목록 유지, 릴리스 순서(날짜, 번호), 링크 공유(보기), cmg-seqviewer-users 메일 알림 (2026-12-13)"
+  - "컬렉션 이름 고정(빌드가 막음), 바이트가 바뀐 파일 목록 출력, §9.10 대조 결과 회신 (2026-12-14)"
 pending:
-  - "요청자: 컬렉션 동기화 기능 (설계 중)"
+  - "요청자: 컬렉션 동기화 화면(P3). 동기화·ID 전환 CLI는 다음 앱 릴리스"
   - "NGS core: 컬렉션 폴더를 링크 공유(보기)로 열고 첫 릴리스 메일 발송"
   - "랩 표본 시트의 개체 ID(subject_id) 수집"
 ---

@@ -3,7 +3,7 @@
 #
 # 요청서: kyg_mouse_tg_rnaseq_animal_genotype_request.md (r1.1, 2026-11-02)
 #         File 5 `sample_sex` -- 발현 기반 성별 (RNA-seq 동물)
-# 대상:   2026-07-kmj-rna (Aldh1l1-CreERT2 TG vs WT, cortex bulk RNA-seq, n=3:3)
+# 대상:   2026-07-kmj-mouse-rna (Aldh1l1-CreERT2 TG vs WT, cortex bulk RNA-seq, n=3:3)
 #
 # 방법
 #   1차 근거 (data.csv): 파이프라인의 featureCounts gene-level 행렬
@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 import yaml
 
-ROOT = "/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-07-kmj-rna-raw"
+ROOT = "/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-07-kmj-mouse-rna"
 COUNTS = os.path.join(ROOT, "project_summary", "counts", "counts_matrix.txt")
 BAM = os.path.join(ROOT, "{s}", "rna-seq", "final_outputs", "bam", "aligned.sorted.bam")
 GTF = "/media/ngs/MainStorage/genome/mouse_GRCm39/gencode.vM34.primary_assembly.annotation.gtf"
@@ -155,7 +155,7 @@ def main():
         "bundle": "sample_sex",
         "generated": datetime.date.today().isoformat(),
         "script": "src/requests/kyg_rnaseq_sample_sex.py",
-        "project": "2026-07-kmj-rna",
+        "project": "2026-07-kmj-mouse-rna",
         "samples": {s: GROUP[s] for s in SAMPLES},
         "genome": "GRCm39", "annotation": "GENCODE vM34", "gtf": GTF,
         "genes": {g: {**coords[g]} for g in [XIST] + CHRY_GENES},

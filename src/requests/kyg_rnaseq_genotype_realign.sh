@@ -15,8 +15,8 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 BIN=/home/ngs/program/miniforge3/envs/rna-seq-pipeline/bin
 IDX=/media/ngs/MainStorage/genome/mouse_GRCm39_TG6102_construct/Star_Index
-FQ=/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-07-kmj-rna-raw/intermediate/trimmed
-OUT=/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-11-kyg-tg-rnaseq-genotype
+FQ=/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-07-kmj-mouse-rna/intermediate/trimmed
+OUT=/media/ngs/MainStorage/ygkim/2025/01_RESULTS/2025-09-kyg-mouse-rna-genotype
 W1=$REPO/raw_data/2026-kyg-mouse-wgs/tg6102_chr8_het_nonb6_sites/inputs/sites.vcf.gz
 SAMPLES=${SAMPLES:-"A-WT-01 A-WT-02 A-WT-03 A-TG-01 A-TG-02 A-TG-03"}
 mkdir -p "$OUT"

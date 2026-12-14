@@ -34,12 +34,12 @@ output_dir: "output/cross_dataset_LABEL_A-vs-LABEL_B"
 
 datasets:
   - label: "mouse_rna"                                # groups/flips/exclusives의 축
-    config: "configs/config_2026-06-hiy-mouse-rna.yml" # 그 프로젝트의 1개짜리 config
+    config: "configs/config_2025-12-hiy-mouse-rna.yml" # 그 프로젝트의 1개짜리 config
     assay: "rna"                                       # "rna"(기본값) | "atac"
     pair_map:                                           # (선택) 정식 이름 -> 실제 폴더명
       "Acute_1D_vs_Control": "D1_vs_Control"
   - label: "human_rna"
-    config: "configs/config_2026-06-hiy-human-rna.yml"
+    config: "configs/config_2025-09-hiy-human-rna.yml"
     assay: "rna"
 
 pairs:                                                  # run_cross_dataset_go_comparison.R만 사용(run_cluster_cross_dataset_comparison.R은 불필요)
@@ -73,7 +73,7 @@ atac-seq-da-analysis 프로젝트를 참조할 때는 `config:`에 **그 레포�
 
 ```yaml
   - label: "mouse_atac"
-    config: "/home/ngs/ngs-pipeline/atac-seq-da-analysis/configs/config_2025-ljh-hiy-mouse.yaml"
+    config: "/home/ngs/ngs-pipeline/atac-seq-da-analysis/configs/config_2025-12-hiy-mouse-atac.yaml"
     assay: "atac"
 ```
 

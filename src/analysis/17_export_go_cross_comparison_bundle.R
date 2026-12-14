@@ -13,8 +13,8 @@
 #
 # 사용법: Rscript 17_export_go_cross_comparison_bundle.R <config_path> <cross_condition_dir> <base_group_label> <target_base_label>
 #   예) Rscript 17_export_go_cross_comparison_bundle.R \
-#         configs/config_2026-06-hiy-human-rna.yml \
-#         output/2026-06-hiy-human-rna/cross_condition \
+#         configs/config_2025-09-hiy-human-rna.yml \
+#         output/2025-09-hiy-human-rna/cross_condition \
 #         Cont Control
 
 suppressPackageStartupMessages({

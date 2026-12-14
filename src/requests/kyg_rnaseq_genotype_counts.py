@@ -4,7 +4,7 @@
 # 요청서: kyg_mouse_tg_rnaseq_animal_genotype_request.md (r1.1), Files 1-4
 # 입력:
 #   - 재정렬 BAM (kyg_rnaseq_genotype_realign.sh):
-#       /media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-11-kyg-tg-rnaseq-genotype/{s}/
+#       /media/ngs/MainStorage/ygkim/2025/01_RESULTS/2025-09-kyg-mouse-rna-genotype/{s}/
 #       Aligned.sortedByCoord.out.bam  (GRCm39 + TG-6102 contig 5개, WASP SAMtag)
 #   - 원래 GRCm39 BAM (File 3 soft-clip 교차 확인용, 읽기만 함)
 #   - raw_data/2026-kyg-mouse-wgs/: W1 sites, W2 joins, R1 construct_features,
@@ -35,9 +35,9 @@ import yaml
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WGS = os.path.join(REPO, "raw_data", "2026-kyg-mouse-wgs")
 DEFAULT_OUT = os.path.join(REPO, "raw_data", "kyg-mouse-tg-transcriptome")
-NEW = "/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-11-kyg-tg-rnaseq-genotype"
+NEW = "/media/ngs/MainStorage/ygkim/2025/01_RESULTS/2025-09-kyg-mouse-rna-genotype"
 NEW_BAM = os.path.join(NEW, "{s}", "Aligned.sortedByCoord.out.bam")
-ORIG_BAM = ("/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-07-kmj-rna-raw/"
+ORIG_BAM = ("/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-07-kmj-mouse-rna/"
             "{s}/rna-seq/final_outputs/bam/aligned.sorted.bam")
 GENOME = "/media/ngs/MainStorage/genome/mouse_GRCm39/GRCm39.primary_assembly.genome.fa"
 SAMTOOLS = "/home/ngs/program/miniforge3/envs/rna-seq-pipeline/bin/samtools"
@@ -478,7 +478,7 @@ def base_meta(name, file_no, samples):
             "aligner": f"STAR {star_version(samples[0])}",
             "reference": "GRCm39 primary assembly + TG-6102 contigs: " + ", ".join(sorted(CONSTRUCT_CONTIGS)),
             "annotation": "GENCODE vM34 (sjdbOverhang 149)",
-            "fastq": "pipeline Cutadapt-trimmed paired-end FASTQ (2026-07-kmj-rna-raw/intermediate/trimmed)",
+            "fastq": "pipeline Cutadapt-trimmed paired-end FASTQ (2026-07-kmj-mouse-rna/intermediate/trimmed)",
             "params": "--outFilterMultimapNmax 20 --outSAMunmapped Within --waspOutputMode SAMtag --varVCFfile W1 sites",
             "bam": NEW_BAM.replace("{s}", "{sample}"),
         },
@@ -538,7 +538,7 @@ def main():
         meta = base_meta("slc41a3_join_reads", 3, samples)
         meta.update(join_meta)
         meta["softclip_reads"] = (
-            "independent check on the ORIGINAL GRCm39 BAM (2026-07-kmj-rna-raw final_outputs): reads whose "
+            "independent check on the ORIGINAL GRCm39 BAM (2026-07-kmj-mouse-rna final_outputs): reads whose "
             "alignment ends at chr6:90,620,797 followed by a soft-clip >= 10 bp whose sequence matches the W2 "
             "partner sequence (excerpt 5001-5060) with <= 10% mismatches. grcm39_spliced_to_partner = reads in "
             "the same BAM spliced from 90,620,797 to 90,623,566 (the 45 bp piece's native position).")

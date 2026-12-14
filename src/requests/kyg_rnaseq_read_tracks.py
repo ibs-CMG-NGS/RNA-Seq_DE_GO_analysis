@@ -344,7 +344,7 @@ def main():
         bundle="construct_alignments", request="kyg_mouse_tg_rnaseq_read_tracks r1.0 (T1, T5)",
         date="2026-11-02", script="src/requests/kyg_rnaseq_read_tracks.py",
         source_bams=dict(T1=gc.NEW_BAM.replace("{s}", "<sample>") if "{s}" in gc.NEW_BAM else
-                         "/media/ngs/MainStorage/ygkim/2026/01_RESULTS/2026-11-kyg-tg-rnaseq-genotype/<sample>/Aligned.sortedByCoord.out.bam",
+                         "/media/ngs/MainStorage/ygkim/2025/01_RESULTS/2025-09-kyg-mouse-rna-genotype/<sample>/Aligned.sortedByCoord.out.bam",
                          T5=gc.ORIG_BAM.replace("{s}", "<sample>")),
         samtools=samtools_version(),
         aligner="STAR 2.7.10b (see kyg_rnaseq_genotype_realign.sh; @PG in each BAM header)",

@@ -2,7 +2,7 @@
 HOW TO USE THIS TEMPLATE
 ========================
 This is the master, project-independent version of the results README handed to
-researchers alongside a project's output folder (see output/2026-08-prajitha-rna/README.md
+researchers alongside a project's output folder (see output/2026-08-prajitha-mouse-rna/README.md
 for a filled-in example). To produce a project's README:
 
 1. Copy this file to <output_dir>/README.md.

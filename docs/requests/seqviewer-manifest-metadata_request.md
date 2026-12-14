@@ -23,7 +23,8 @@ delivered:
   - "chromVAR motif 목록 확인(7개 프로젝트 모두 JASPAR2020 CORE vertebrates 746개 동일), 빌드에 목록 차이 경고 (2026-12-14)"
 pending:
   - "요청자: SeqViewer v1.7.0(Sync Collection) 공개 후 알려 주기로 함"
-  - "NGS core: 릴리스 2026-12-14(컬렉션 이름 Justin Lab Dataset Collection, 프로젝트 ID 정리, 확인 부탁 3건 반영) 공개 후 요청자에게 알림; 첫 알림 메일은 v1.7.0 뒤 (필요한 앱 버전 표기); Drive 공유 설정은 바꾸지 않음"
+  - "요청자: 릴리스 2026-12-14(공개·알림 완료, 컬렉션 이름 Justin Lab Dataset Collection, 프로젝트 ID 15개 변경)로 프로젝트를 건너는 renamed/replaced_by 시험"
+  - "NGS core: 공유 폴더의 앞 ID 프로젝트 폴더 15개와 빈 GO/KEGG 파일 5개를 Drive에서 직접 정리; 첫 알림 메일은 v1.7.0 뒤 (필요한 앱 버전 표기); Drive 공유 설정은 바꾸지 않음"
   - "NGS core: 2025-12-hiy-mouse-rna 처리 농도 확인되면 조건 표시 이름에 덧붙이기"
   - "랩 표본 시트의 개체 ID(subject_id) 수집"
 ---

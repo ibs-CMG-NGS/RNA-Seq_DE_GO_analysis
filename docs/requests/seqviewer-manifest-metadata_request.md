@@ -11,6 +11,7 @@ followups:
   - "2026-12-13 요청자 보충 (cmg-passbox 20261213T031820Z-laptop-seqviewer-collection-distribution-0461864e) → seqviewer-manifest-metadata_answer3-2026-12-13.md: 연구자는 웹에서 zip으로 받기, 확인 4건(전체 목록, 릴리스 순서, 공유 설정, 릴리스 알림)"
   - "2026-12-14 요청자 진행 회신 (cmg-passbox 20261213T215407Z-laptop-seqviewer-collection-sync-progress-d8d5e7f3) → seqviewer-manifest-metadata_answer4-2026-12-14.md: 동기화·기존 항목 ID 전환 CLI 구현, 미리보기 43/46 짝, 부탁 2건(컬렉션 이름 유지, §9.10 형식 확인)"
   - "2026-12-14 요청자 회신 (cmg-passbox 20261213T221652Z-laptop-seqviewer-collection-sync-reply2-f286726c) → seqviewer-manifest-metadata_answer5-2026-12-14.md: §9.10에 없는 키는 무시, tf_variability.csv motif 목록 질문, 동기화 화면(P3) 구현, 첫 알림은 Sync Collection이 든 앱 버전 뒤"
+  - "2026-12-14 요청자 회신 (cmg-passbox 20261214T023435Z-laptop-seqviewer-collection-realzip-test-01ec4c83) → seqviewer-manifest-metadata_answer6-2026-12-14.md: 웹 zip 실제 시험 통과, Sync Collection은 v1.7.0부터, 부탁(컬렉션 이름 영어로 한 번 변경, Drive 공유 설정 바꾸지 않기), 확인 부탁 3건(hiy-mouse-rna 조건, analysis_date, 빈 ATAC GO/KEGG 6개), retired note 영어"
 delivered:
   - "phase 1: 파이프라인이 seqviewer_manifest.json 생성 + 06c 점검 (2026-12-12)"
   - "메타정보 기입을 cmg-data-catalog stamp로 일원화, 랩 데이터셋 컬렉션 첫 릴리스 2026-12-13 (Google Drive CMG_folder/02_Data/04_cmg-collection)"
@@ -21,8 +22,9 @@ delivered:
   - "컬렉션 이름 고정(빌드가 막음), 바이트가 바뀐 파일 목록 출력, §9.10 대조 결과 회신 (2026-12-14)"
   - "chromVAR motif 목록 확인(7개 프로젝트 모두 JASPAR2020 CORE vertebrates 746개 동일), 빌드에 목록 차이 경고 (2026-12-14)"
 pending:
-  - "요청자: Sync Collection이 든 앱 버전 공개(버전 번호 알려 주기로 함), 공유 링크 zip으로 P3 시험"
-  - "NGS core: 컬렉션 폴더를 링크 공유(보기)로 열고 요청자에게 링크 알림; 첫 릴리스 메일은 그 앱 버전이 나온 뒤 (필요한 앱 버전 표기)"
+  - "요청자: SeqViewer v1.7.0(Sync Collection) 공개 후 알려 주기로 함"
+  - "NGS core: 릴리스 2026-12-14(컬렉션 이름 Justin Lab Dataset Collection, 프로젝트 ID 정리, 확인 부탁 3건 반영) 공개 후 요청자에게 알림; 첫 알림 메일은 v1.7.0 뒤 (필요한 앱 버전 표기); Drive 공유 설정은 바꾸지 않음"
+  - "NGS core: 2025-12-hiy-mouse-rna 처리 농도 확인되면 조건 표시 이름에 덧붙이기"
   - "랩 표본 시트의 개체 ID(subject_id) 수집"
 ---
 # 파이프라인 납품 데이터셋 메타정보 사전 기입 요청서

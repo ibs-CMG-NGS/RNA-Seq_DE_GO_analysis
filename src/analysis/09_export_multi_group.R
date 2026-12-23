@@ -235,6 +235,7 @@ mg_entry <- list(
   original_filename    = mg_info$filename,
   dataset_type         = "multi_group",
   experiment_condition = paste(ordered_groups, collapse = " / "),
+  samples              = as.list(sample_order),
   organism             = config$species %||% "",
   cell_type            = "",
   tissue               = "",

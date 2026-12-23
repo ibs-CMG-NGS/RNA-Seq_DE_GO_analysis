@@ -227,6 +227,23 @@ rule export_multi_group:
     shell:
         "Rscript {input.script} {input.config_file} {input.omnibus_csv} {output.csv} > {log} 2>&1"
 
+# Rule 1b-0: 전체 시료 VST 행렬 → SeqViewer (시료 12개 이상일 때. 조건이 안 되면 빈 staging)
+rule export_vst:
+    input:
+        script      = "src/analysis/09b_export_vst.R",
+        utils       = "src/utils/seqviewer_manifest.R",
+        config_file = CONFIG_FILE,
+        counts = lambda wildcards: config["count_data_path"] if "count_data_path" in config else [],
+        meta   = lambda wildcards: config["metadata_path"]   if "metadata_path"   in config else []
+    output:
+        staging = OUTPUT_DIR / "seqviewer/staging/vst_entries.json"
+    log:
+        OUTPUT_DIR / "logs/09b_export_vst.log"
+    conda:
+        R_ENV_NAME
+    shell:
+        "Rscript {input.script} {input.config_file} > {log} 2>&1"
+
 # Rule 1b-1: Time-series 분석 (maSigPro).
 # time_series가 dict(레거시, 단일 트랙)면 고정 경로("time_series/") 규칙을,
 # list(신규, 복수 트랙)면 {ts_variant} 와일드카드 규칙을 쓴다 — 빈 문자열 와일드카드를
@@ -1032,6 +1049,7 @@ rule aggregate_seqviewer:
         script = "src/analysis/06b_aggregate_seqviewer.R",
         config_file = CONFIG_FILE,
         flags = expand(OUTPUT_DIR / "pairwise/{pair}/.seqviewer_export_done.flag", pair=PAIRS),
+        vst_staging = OUTPUT_DIR / "seqviewer/staging/vst_entries.json",
         mg_staging = lambda wildcards: [OUTPUT_DIR / "seqviewer/staging/multi_group_entries.json"]
             if (config.get("de_analysis", {}).get("run_omnibus_test", False)
                 and config.get("de_analysis", {}).get("multi_group_export", {}).get("enabled", False))

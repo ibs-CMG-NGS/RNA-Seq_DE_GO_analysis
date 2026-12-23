@@ -276,7 +276,7 @@ if (dge_method == "DESeq2") {
   fit_contrast <- eBayes(fit_contrast)
   
   res <- topTable(fit_contrast, number = Inf, sort.by = "P")
-  res$log2FoldChange <- res$logFC; res$padj <- res$adj.P.Val; res$pvalue <- res$P.Value; res$baseMean <- res$AveExpr
+  res$log2FoldChange <- res$logFC; res$padj <- res$adj.P.Val; res$pvalue <- res$P.Value; res$baseMean <- res$AveExpr; res$stat <- res$t  # moderated t
   res_df <- as.data.frame(res)
   normalized_counts <- cpm(dge)
 
@@ -302,7 +302,7 @@ if (dge_method == "DESeq2") {
 
   compare_coef <- paste0(group_var, compare_group)
   res <- topTable(fit, coef = compare_coef, number = Inf, sort.by = "P")
-  res$log2FoldChange <- res$logFC; res$padj <- res$adj.P.Val; res$pvalue <- res$P.Value; res$baseMean <- res$AveExpr
+  res$log2FoldChange <- res$logFC; res$padj <- res$adj.P.Val; res$pvalue <- res$P.Value; res$baseMean <- res$AveExpr; res$stat <- res$t  # moderated t
   res_df <- as.data.frame(res)
   normalized_counts <- as.matrix(counts_subset)
 

@@ -152,7 +152,8 @@ go_entries <- list()
 go_xlsx <- file.path(pair_output_dir, "final_go_results.xlsx")
 if (file.exists(go_xlsx)) {
   sheets <- getSheetNames(go_xlsx)
-  data_sheets <- sheets[sheets != "Analysis_Info"]
+  # "No Results"는 05가 Snakemake output을 맞추려고 만드는 안내 문구 시트다. xlsx는 그대로 두고 데이터셋으로는 내보내지 않는다
+  data_sheets <- sheets[!sheets %in% c("Analysis_Info", "No Results")]
 
   all_go <- lapply(data_sheets, function(sh) {
     # sep.names = " ": openxlsx는 check.names와 별개로 헤더의 공백을 기본값 "."으로 바꾼다.
@@ -213,6 +214,11 @@ if (file.exists(go_xlsx)) {
     )
     cat(paste("GO+KEGG parquet saved:", go_info$filename,
               "(", nrow(go_combined), "terms )\n"))
+  } else {
+    cat("No GO/KEGG terms: GO+KEGG dataset not exported.\n")
+    # 이전 실행의 파일이 남아 있으면 manifest에 계속 들어간다 (06b가 기존 manifest와 병합)
+    invisible(file.remove(Sys.glob(file.path(
+      datasets_dir, paste0(project_name, "_", make_alias_slug(paste(condition, "GO+KEGG")), ".parquet")))))
   }
 }
 

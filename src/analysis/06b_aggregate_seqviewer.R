@@ -30,10 +30,11 @@ for (f in staging_files) {
 }
 cat(paste("Collected", length(new_entries), "entries from", length(staging_files), "staging files\n"))
 
-# 기존 manifest(없으면 예전 metadata.json)가 있으면 병합 후 alias 기준으로 최신 import_date만 남긴다.
-# 예전 producer는 실행할 때마다 새 UUID를 만들어서 dataset_id로는 같은 항목을 알아볼 수 없었고,
-# 재실행마다 stale 항목이 쌓였다. alias는 재실행해도 그대로인 식별자라 이 기준으로 병합하면
-# 예전에 쌓인 중복도 다음 실행 때 정리된다(self-healing).
+`%||%` <- function(x, y) if (is.null(x)) y else x
+
+# 기존 manifest(없으면 예전 metadata.json)와 병합한다. 이번 staging에 같은 파일이나 같은 alias가 있으면
+# 기존 항목을 버린다. alias만으로는 부족하다: 카탈로그에 condition_labels가 있으면 stamp가 기존 항목의
+# alias를 표시 이름으로 바꿔 두어(D1 → Acute_D1), 재실행 때 같은 파일이 두 번 들어간다.
 existing_datasets <- list()
 for (p in c(manifest_path, legacy_path)) {
   if (file.exists(p)) {
@@ -44,18 +45,11 @@ for (p in c(manifest_path, legacy_path)) {
   }
 }
 
-# import_date가 같으면 뒤쪽(staging = producer 원본)이 이긴다
-combined <- c(existing_datasets, new_entries)
-by_alias <- list()
-for (e in combined) {
-  a <- e$alias
-  if (is.null(by_alias[[a]]) || e$import_date >= by_alias[[a]]$import_date) {
-    by_alias[[a]] <- e
-  }
-}
-all_entries <- unname(by_alias)
-cat(paste("After alias-based dedup:", length(all_entries), "datasets (",
-          length(combined) - length(all_entries), "stale duplicates removed )\n"))
+field   <- function(entries, k) vapply(entries, function(e) as.character(e[[k]] %||% ""), character(1))
+is_old  <- field(existing_datasets, "file_path") %in% field(new_entries, "file_path") |
+           field(existing_datasets, "alias") %in% field(new_entries, "alias")
+all_entries <- c(existing_datasets[!is_old], new_entries)
+cat(paste("After merge:", length(all_entries), "datasets (", sum(is_old), "replaced by this run )\n"))
 
 manifest <- list(
   version      = "1.0",

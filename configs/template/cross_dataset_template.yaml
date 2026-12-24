@@ -1,0 +1,111 @@
+# =============================================================
+# Cross-Dataset(프로젝트 간) 비교 - Config 템플릿
+#
+# 목적: 이미 완료된 프로젝트 2개 이상(다른 종/조직/실험이어도 무방)의 결과를 사후에
+# 비교해서 insight를 뽑는 메타분석. 프로젝트 1개짜리 config(configs/config_*.yml)와는
+# 완전히 별개 파일이고, 각 프로젝트 자체 Snakemake rule all에는 엮이지 않는다 —
+# 여러 project_dir를 동시에 참조하는 구조라 단일 프로젝트 rule 체인에 넣을 이유가
+# 없고(atac-seq-da-analysis의 docs/plan_cross_dataset_atac_comparison.md와 동일 설계
+# 결정), 독립 스크립트로 직접 실행한다.
+#
+# 사용법:
+#   Rscript src/cross_dataset/run_cross_dataset_go_comparison.R configs/cross_dataset_X.yaml
+#   Rscript src/cross_dataset/run_cluster_cross_dataset_comparison.R configs/cross_dataset_X.yaml
+#
+# 참고 구현체(용어/설계가 여기서 유래): atac-seq-da-analysis의
+#   20_run_cross_species_go_comparison.R / 28_run_cluster_cross_species_comparison.R
+# =============================================================
+
+output_dir: "output/cross_dataset_LABEL_A-vs-LABEL_B"
+
+# 비교할 데이터셋(프로젝트) 목록 — 2개 이상, 각자 이미 파이프라인이 완주되어
+# pairwise/{pair}/enrichment/go_enrichment_*.csv 등이 존재해야 함.
+#
+# assay: "rna"(기본값) | "atac" — 이 데이터셋의 project_dir 안에서 pairwise
+# GO/KEGG·time-series/coexpression 클러스터 GO를 어떤 경로 규칙·geneID 포맷으로
+# 찾을지 결정하는 프리셋. RNA-Seq_DE_GO_analysis와 atac-seq-da-analysis는 같은
+# clusterProfiler 표(ID/Description/GeneRatio/BgRatio/p.adjust/geneID/Count)를
+# 쓰지만 폴더 구조와 geneID 표기가 다르다(직접 대조 확인):
+#   - rna : pairwise/{pair}/enrichment/go_enrichment_{dir}_{ont}.csv,
+#           .../enrichment/kegg_enrichment_{dir}.csv, geneID=Entrez ID,
+#           time_series[_{variant}]/go_termcluster_cluster{N}_{ont}.csv(평평한
+#           접미사 폴더명, go_enrichment/ 하위 폴더 없음)
+#   - atac: pairwise/{pair}/go_enrichment_{dir}_{ont}.csv(서브폴더 없음),
+#           .../kegg_enrichment_{dir}.csv, geneID=SYMBOL(enrichGO readable=TRUE),
+#           time_series/{variant}/go_enrichment/masigpro_cluster_{k}_BP.csv,
+#           coexpression_modules/[{variant}/]go_enrichment/module_{id}_BP.csv
+#           (variant는 항상 중첩 서브폴더)
+# 두 프리셋 모두 스크립트 안에 내장되어 있으므로 이 필드만 맞게 지정하면 된다.
+datasets:
+  - label: "mouse_rna"                                # dataset_label — groups/flips/exclusives의 축이 됨
+    config: "configs/config_2025-12-hiy-mouse-rna.yml"
+    assay: "rna"
+    # (선택) 이 데이터셋의 실제 pairwise 폴더명이 아래 pairs(정식 이름)와 다를 때만
+    # 필요 — 예: 정식 이름 "Acute_1D_vs_Control"인데 이 프로젝트는 "D1_vs_Control"
+    # 폴더로 저장되어 있는 경우. 없으면 pairs 값을 폴더명 그대로 사용.
+    pair_map:
+      "Acute_1D_vs_Control": "D1_vs_Control"
+      "Acute_3D_vs_Control": "D3_vs_Control"
+      "Chronic_24H_vs_Control": "24h_vs_Control"
+      "Chronic_48H_vs_Control": "48h_vs_Control"
+  - label: "human_rna"
+    config: "configs/config_2025-09-hiy-human-rna.yml"
+    assay: "rna"
+    pair_map:
+      "Acute_1D_vs_Control": "Acute_1D_vs_Cont"
+      "Acute_3D_vs_Control": "Acute_3D_vs_Cont"
+      "Chronic_24H_vs_Control": "Chronic_24H_vs_Cont"
+      "Chronic_48H_vs_Control": "Chronic_48H_vs_Cont"
+  # ATAC 데이터셋 예시(별도 레포 atac-seq-da-analysis의 project config를 그대로
+  # 가리킨다 — 두 레포가 ~/ngs-pipeline/ 하위 형제 디렉토리라는 전제, 상대경로는
+  # 이 cross_dataset config 파일이 아니라 RNA-Seq_DE_GO_analysis 작업 디렉토리
+  # 기준으로 해석되므로 필요시 절대경로 사용 권장):
+  # - label: "mouse_atac"
+  #   config: "/home/ngs/ngs-pipeline/atac-seq-da-analysis/configs/config_2025-12-hiy-mouse-atac.yaml"
+  #   assay: "atac"
+  #   # ATAC 쪽 pairwise 비교 이름은 이미 정식 이름(Acute_1D_vs_Control 등)과
+  #   # 동일하게 저장되어 있어 pair_map이 필요 없는 경우가 많음 — 실제로는 각
+  #   # 프로젝트의 pairwise/ 폴더명을 확인해서 다를 때만 지정.
+  # 3개 이상도 지원 (예: - label: "rat_rna" \n config: "configs/config_X.yml")
+
+# 데이터셋 사이에서 "대응"으로 취급할 pairwise 비교의 정식(canonical) 이름. 각
+# 데이터셋의 실제 폴더명이 이와 다르면 위 datasets[].pair_map으로 매핑할 것 —
+# condition id(그래프 축 라벨, common/flip 등 카테고리 판정 키)는 항상 이 정식
+# 이름을 쓰고, 실제 파일 경로 생성에만 매핑된 이름을 쓴다.
+pairs:
+  - "Acute_1D_vs_Control"
+  - "Acute_3D_vs_Control"
+  - "Chronic_24H_vs_Control"
+  - "Chronic_48H_vs_Control"
+
+go_ontologies: [BP, KEGG]
+fdr_cutoff: 0.05
+fold_enrichment_cutoff: 2.0
+sparsity_warn_threshold: 20        # 조건×방향 유의 term 수가 이 미만이면 경고 로그
+gene_overlap_jaccard_warn: 0.3     # flip term의 gene Jaccard가 이 미만이면 low_overlap 플래그
+# min_datasets_common 미설정 시 기본값 = round(0.75 * length(datasets) * length(pairs))
+# (run_cross_dataset_go_comparison.R는 (dataset, pair) 조합 전체를 "조건" 축으로 취급하므로 개수가 곱으로 커짐)
+
+semantic_filtering:
+  enabled: true
+  method: null      # null이면 datasets[1] 프로젝트 config의 enrichment.rrvgo.method(기본 "Rel")
+  threshold: null   # null이면 0.7
+
+visualization:
+  enabled: true
+  dotplot_max_terms: 60
+  cluster_terms: true
+  cluster_method: average
+
+# term-level 결합 p-value(정식 meta-analysis) — A(common)의 threshold 카운팅과
+# 별개로, 모든 데이터셋에서 "테스트된" term 전체(유의 여부 무관)를 대상으로
+# Fisher's method/Stouffer's Z로 p-value를 결합한다. "개별로는 다 애매(p~0.06
+# 수준)했지만 결합하면 유의"한 term까지 잡아내는 게 목적 — common/flip/
+# exclusive/mixed와 별개 산출물(meta_pvalue_{up,down}_{ont}.csv + xlsx 시트)로
+# 추가되는 순수 additive 기능이라, 이 블록이 아예 없어도 기본값으로 자동 켜진다.
+meta_analysis:
+  enabled: true        # 기본값
+  method: "fisher"      # "fisher"(기본, 가중치 없음) | "stouffer"(가중치 지원)
+  weights: null          # stouffer일 때만 사용, 데이터셋 라벨 단위. null이면 균등(1).
+                          # 예: {mouse_rna: 0.5}  # 통계적 검정력이 약한 데이터셋을
+                          # 결합 시 덜 신뢰하고 싶을 때(예: pairwise n=1 등)

@@ -40,7 +40,9 @@ vignettes/*.pdf
 .Renviron
 
 # pkgdown site
-docs/
+docs/*
+!docs/*.md
+# 요청서(요청 기반 분석 컨벤션, CLAUDE.md 참고)
 
 # translation temp files
 po/*~
@@ -51,3 +53,35 @@ rsconnect/
 # Analysis output files (keep structure, ignore contents)
 output/*/
 !output/.gitkeep
+data/*/
+!data/.gitkeep
+
+# Config files - only track template
+configs/*
+!configs/template/
+!configs/template/**
+
+# Snakemake files
+.snakemake/
+
+# Pipeline logs and runtime artifacts
+logs/
+output/.*.flag
+
+# Nextflow run artifacts
+.nextflow/
+.nextflow.log
+.nextflow.log.*
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Delivered one-off request result bundles (data, not code)
+raw_data/
+
+# ── 공개 저장소: 프로젝트별 설정·시료표·요청 문서·결과는 서버에만 둔다 ──
+docs/requests/
+src/requests/
+data/*.csv
+data/*.xlsx

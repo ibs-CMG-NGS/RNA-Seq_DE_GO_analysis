@@ -2,9 +2,16 @@ name: rna-seq-de-go-analysis
 channels:
   - conda-forge
   - bioconda
-  - defaults
-channel_priority: strict
+  - nodefaults
 dependencies:
+  # Pipeline orchestration & upload
+  - snakemake
+  - rclone
+
+  # Jupyter Kernel
+  - r-irkernel
+  - ipykernel
+
   # R base
   - r-base=4.3
   
@@ -24,6 +31,14 @@ dependencies:
   - r-gdtools
   - r-systemfonts
   - r-openxlsx
+  - r-pheatmap
+  - r-rcolorbrewer
+  - r-reshape2
+  - r-arrow
+  - r-jsonlite
+  - r-ggupset
+  # BRETIGEA is not available on conda-forge/bioconda; install from CRAN after env creation:
+  # conda run -n rna-seq-de-go-analysis Rscript -e 'install.packages("BRETIGEA", repos="https://cloud.r-project.org")'
 
   # Bioconductor 패키지 (Conda 설치 가능)
   - bioconductor-deseq2
@@ -32,9 +47,14 @@ dependencies:
   - bioconductor-clusterprofiler
   - bioconductor-org.hs.eg.db
   - bioconductor-org.mm.eg.db
+  - bioconductor-org.rn.eg.db
   - bioconductor-annotationdbi
   - bioconductor-ggtree
   - bioconductor-gosemsim
   - bioconductor-enrichplot
   - bioconductor-hdo.db
   - bioconductor-go.db
+  - bioconductor-masigpro
+  - bioconductor-rrvgo
+  - bioconductor-degreport
+  - bioconductor-fgsea
